@@ -1,3 +1,4 @@
+import { TableEmptyState } from '../../../shared/components/Table/TableEmptyState.tsx'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { apiRequest } from '../../../shared/services/api.ts'
 import { TablePagination } from '../../../shared/components/Table/TablePagination.tsx'
@@ -69,7 +70,7 @@ function AttendanceDays({ entries }: { entries: AttendanceReport['entriesByDay']
   const [page, setPage] = useState(1)
   const offset = (page - 1) * PAGE_SIZE
   const items = entries.slice(offset, offset + PAGE_SIZE)
-  if (!items.length) return <p>No hay ingresos autorizados en el rango consultado.</p>
+  if (!items.length) return <TableEmptyState illustration="reports" message="No hay ingresos autorizados en el rango consultado." />
   return <>
     <Table data={items} getRowId={item => item.date} minWidth={300} columns={[
       { id: 'date', header: 'Fecha', render: item => new Intl.DateTimeFormat('es-AR').format(new Date(`${item.date}T12:00:00`)) },

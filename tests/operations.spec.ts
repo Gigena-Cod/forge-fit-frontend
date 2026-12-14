@@ -482,3 +482,21 @@ test('concurrent protected requests share one refresh and retry with the same se
   await expect.poll(() => attempts.size).toBe(3)
   expect(refreshCount).toBe(1)
 })
+
+test('empty lists center their illustration and distinguish empty searches on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await mockApi(page)
+  await page.route(/\/api\/(members|attendance|attendances|payments|users)(\?|$)/, route =>
+    route.fulfill({ json: { data: { items: [], page: 1, limit: 20, total: 0 } } }))
+  for (const path of ['members', 'attendance', 'payments', 'users']) {
+    await page.goto('/' + path)
+    const image = page.locator('.table-empty img')
+    await expect(image).toHaveAttribute('src', '/empty/' + path + '.webp')
+    await expect(image).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    const bounds = await image.boundingBox()
+    expect(Math.abs(bounds!.x + bounds!.width / 2 - 187.5)).toBeLessThan(12)
+    await page.getByRole('searchbox').fill('sin coincidencias')
+    await expect(image).toHaveAttribute('src', '/empty/search.webp')
+  }
+})

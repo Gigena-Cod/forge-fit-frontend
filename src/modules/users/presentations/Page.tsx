@@ -96,7 +96,7 @@ export function UsersPage() {
     {loading ? <p role="status">Cargando usuarios…</p> : error ? <div className="operations-error" role="alert"><p>{error}</p><button className="operations-secondary" onClick={() => { setError(''); setLoading(true); setAttempt(attempt + 1) }}>Reintentar</button></div> : <>
       <div className="operations-toolbar"><label>Buscar usuario<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Nombre, email, DNI o rol" /></label>{canWrite && <Button disabled={!!editor} onClick={() => { setNotice(''); setEditor({ user: null }) }}>Nuevo usuario</Button>}</div>
       {editor && <UserEditor key={editor.user?._id ?? 'new'} user={editor.user} roles={roles} onClose={() => setEditor(null)} onSaved={() => { list.reload(); setEditor(null); setNotice('Usuario guardado correctamente.') }} />}
-      <PagedTable columns={columns} list={list} label="Usuarios" empty={query.trim() ? 'No hay usuarios que coincidan con la búsqueda.' : 'No hay usuarios registrados.'} getRowId={user => user._id} minWidth={900} />
+      <PagedTable columns={columns} list={list} label="Usuarios" illustration={query.trim() ? 'search' : 'users'} empty={query.trim() ? 'No hay usuarios que coincidan con la búsqueda.' : 'No hay usuarios registrados.'} getRowId={user => user._id} minWidth={900} />
     </>}
   </div></main>
 }

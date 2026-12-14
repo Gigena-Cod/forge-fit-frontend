@@ -1,0 +1,26 @@
+.table-empty {
+  display: grid;
+  flex: 1 1 auto;
+  place-content: center;
+  justify-items: center;
+  gap: .875rem;
+  min-width: 0;
+  padding: 1rem;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--ff-color-on-surface);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.table-empty img {
+  width: clamp(5rem, 18vh, 9rem);
+  height: auto;
+  max-width: 100%;
+  mix-blend-mode: multiply;
+}
+
+.table-empty span {
+  max-width: 34ch;
+}

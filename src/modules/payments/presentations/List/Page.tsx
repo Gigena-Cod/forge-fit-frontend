@@ -1,3 +1,4 @@
+import { TableEmptyState } from '../../../../shared/components/Table/TableEmptyState.tsx'
 import { useState } from "react";
 import { RegisterPayment } from "./RegisterPayment.tsx";
 import "../../../../shared/styles/operations.css";
@@ -156,7 +157,10 @@ export function PaymentsPage() {
               minWidth={1020}
             />
           ) : (
-            <Text color={TextColor.Secondary}>{page > 1 ? "Esta página ya no tiene pagos." : query.trim() ? "No hay pagos que coincidan con la búsqueda." : "No hay pagos registrados."}</Text>
+            <TableEmptyState
+              illustration={page === 1 && query.trim() ? 'search' : 'payments'}
+              message={page > 1 ? "Esta página ya no tiene pagos." : query.trim() ? "No hay pagos que coincidan con la búsqueda." : "No hay pagos registrados."}
+            />
           ))}
         {data?.items.length ? <TablePagination {...data} label="Pagos" count={data.items.length} onPage={setPage} />
           : page > 1 && <button type="button" className="operations-secondary" disabled={isLoading} onClick={() => setPage(value => value - 1)}>Anterior</button>}

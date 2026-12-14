@@ -79,7 +79,7 @@ export function AttendancePage() {
           onChange={(event) => setQuery(event.target.value)}
         />
         <PagedTable list={list} label="Asistencias"
-          empty={query.trim() ? "No hay asistencias que coincidan con la búsqueda." : "No hay asistencias registradas."}
+          illustration={query.trim() ? 'search' : 'attendance'} empty={query.trim() ? "No hay asistencias que coincidan con la búsqueda." : "No hay asistencias registradas."}
           columns={columns} getRowId={item => item.id} minWidth={840} />
       </section>
     </main>

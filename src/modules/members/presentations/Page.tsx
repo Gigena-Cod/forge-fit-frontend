@@ -132,7 +132,7 @@ export function MembersPage() {
             columns={columns}
             list={list}
             label="Socios"
-            empty={query.trim() ? "No hay socios que coincidan con la búsqueda." : "No hay socios registrados."}
+            illustration={query.trim() ? 'search' : 'members'} empty={query.trim() ? "No hay socios que coincidan con la búsqueda." : "No hay socios registrados."}
             getRowId={(member) => member.id}
             minWidth={1150}
             renderExpandedRow={(member) => (

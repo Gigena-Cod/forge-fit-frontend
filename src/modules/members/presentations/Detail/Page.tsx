@@ -314,7 +314,7 @@ export function MemberDetailPage() {
                 <Text as="h2" size={TextSize.Large} weight={TextWeight.Bold}>
                   Historial de pagos
                 </Text>
-                <PagedTable list={payments} label="Pagos" empty="Este socio todavía no registra pagos."
+                <PagedTable list={payments} label="Pagos" illustration="payments" empty="Este socio todavía no registra pagos."
                   columns={paymentColumns} getRowId={payment => payment.id} minWidth={800} />
               </section>
             )}
@@ -328,7 +328,7 @@ export function MemberDetailPage() {
                     Últimos ingresos registrados del socio.
                   </Text>
                 </div>
-                <PagedTable list={attendances} label="Asistencias" empty="Este socio todavía no registra asistencias."
+                <PagedTable list={attendances} label="Asistencias" illustration="attendance" empty="Este socio todavía no registra asistencias."
                   columns={attendanceColumns} getRowId={attendance => attendance.id} minWidth={610} />
               </section>
             )}
