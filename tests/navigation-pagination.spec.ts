@@ -6,7 +6,11 @@ test('login waits for the profile and private navigation keeps the verified sess
   let profileRequests = 0
   let releaseProfile!: () => void
   const profileReady = new Promise<void>(resolve => { releaseProfile = resolve })
-  await page.route('**/api/auth/login', route => route.fulfill({ json: { data: {} } }))
+  await page.addInitScript(() => localStorage.setItem('forgefit_access_token', 'undefined'))
+  await page.route('**/api/auth/login', route => {
+    expect(route.request().postDataJSON().password).toBe('Test!#Á+123')
+    return route.fulfill({ json: { data: { user: profile.user } } })
+  })
   await page.route('**/api/auth/me', async route => {
     profileRequests++
     await profileReady
@@ -17,11 +21,11 @@ test('login waits for the profile and private navigation keeps the verified sess
   await page.route('**/api/auth/logout', route => route.fulfill({ status: 204 }))
   await page.goto('/auth/login')
   await page.getByLabel('Email').fill('ana@example.test')
-  await page.getByLabel('Contraseña', { exact: true }).fill('TestPassword123')
+  await page.getByLabel('Contraseña', { exact: true }).fill('Test!#Á+123')
   const request = page.waitForRequest('**/api/auth/me')
   await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   try {
-    await request
+    expect(await (await request).headerValue("authorization")).toBeNull()
     await expect(page).toHaveURL(/\/auth\/login$/)
   } finally {
     releaseProfile()
@@ -64,4 +68,22 @@ test('member search requests the first page and clearing it keeps the first page
   await page.getByLabel('Buscar socio').clear()
   await expect(page.getByText('Socios 1–20 de 21')).toBeVisible()
   expect(calls).toEqual(['1:', '2:', '1:encontrado', '1:'])
+})
+
+test('registration preserves symbols and explains a missing session without repeating the signup', async ({ page }) => {
+  const password = 'Ágil!#+&72'
+  await page.route('**/api/auth/register', route => {
+    expect(route.request().postDataJSON().administrator.password).toBe(password)
+    return route.fulfill({ status: 201, json: { data: {} } })
+  })
+  await page.route('**/api/auth/me', route => route.fulfill({ status: 401 }))
+  await page.route('**/api/auth/refresh', route => route.fulfill({ status: 401 }))
+  await page.goto('/auth/register')
+  for (const [id, value] of Object.entries({
+    'full-name': "María O'Neil", dni: '00000001', phone: '1100000001', email: 'qa+demo@example.test',
+    password, 'confirm-password': password, 'gym-name': 'Gym & Co', 'gym-address': 'Calle 123', 'gym-phone': '1100000002',
+  })) await page.locator('#register-' + id).fill(value)
+  await page.getByRole('button', { name: 'Registrar gimnasio' }).click()
+  await expect(page.getByText(/El gimnasio se creó/)).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/auth/login')
 })

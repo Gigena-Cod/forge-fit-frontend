@@ -8,11 +8,12 @@ import {
   TextWeight,
 } from "../../../shared/components/Text/index.ts";
 import { PasswordVisibilityIcon } from "./subcomponents/PasswordVisibilityIcon.tsx";
+import { confirmAuthentication, type Session } from '../session.ts'
 import { register } from '../services/auth.ts'
 import { useErrorToast } from '../../../shared/hooks/useErrorToast.ts'
 import "./RegisterPage.css";
 
-export function RegisterPage() {
+export function RegisterPage({ onAuthenticated }: { onAuthenticated: (profile: Session) => void }) {
   const [adminFullName, setAdminFullName] = useState("");
   const [adminDni, setAdminDni] = useState("");
   const [adminPhone, setAdminPhone] = useState("");
@@ -30,24 +31,35 @@ export function RegisterPage() {
   useErrorToast(error)
   const passwordsDoNotMatch =
     confirmPassword.length > 0 && password !== confirmPassword;
-  const isFormValid = Boolean(
-    adminFullName &&
-    adminDni &&
-    adminPhone &&
-    adminEmail &&
-    password &&
-    confirmPassword &&
-    gymName &&
-    gymAddress &&
-    !passwordsDoNotMatch,
-  );
+  const shortPassword = password.length > 0 && password.length < 8
+  const isFormValid = [adminFullName, adminDni, adminPhone, adminEmail, gymName, gymAddress, gymPhone]
+    .every(field => field.trim()) && password.length >= 8 && password === confirmPassword
+  const [created, setCreated] = useState(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!isFormValid) return
-    setIsLoading(true); setError(null)
-    try { await register({ administrator: { fullName: adminFullName, dni: adminDni, phone: adminPhone, email: adminEmail, password }, gym: { name: gymName, address: gymAddress, phone: gymPhone, contactEmail: adminEmail } }); window.location.assign('/members') } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'No pudimos registrar el gimnasio.') } finally { setIsLoading(false) }
+    event.preventDefault()
+    if (!isFormValid || isLoading || created) return
+    setIsLoading(true)
+    setError(null)
+    try {
+      const email = adminEmail.trim()
+      await register({
+        administrator: { fullName: adminFullName.trim(), dni: adminDni.trim(), phone: adminPhone.trim(), email, password },
+        gym: { name: gymName.trim(), address: gymAddress.trim(), phone: gymPhone.trim(), contactEmail: email },
+      })
+      setCreated(true)
+      onAuthenticated(await confirmAuthentication())
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'No pudimos registrar el gimnasio.')
+    } finally {
+      setIsLoading(false)
+    }
   }
+
+  if (created && !isLoading) return <main className="session-feedback">
+    <p role="alert">El gimnasio se creó, pero no pudimos verificar la sesión.</p>
+    <a href="/auth/login">Iniciar sesión</a>
+  </main>
 
   return (
     <main className="register-page">
@@ -117,6 +129,8 @@ export function RegisterPage() {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Ingresá una contraseña"
+              error={shortPassword}
+              helperText="Usá al menos 8 caracteres. Podés incluir símbolos."
               autoComplete="new-password"
               endIcon={<PasswordVisibilityIcon isVisible={isPasswordVisible} />}
               onEndIconClick={() =>

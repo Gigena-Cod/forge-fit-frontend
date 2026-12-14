@@ -72,7 +72,7 @@ function renew(expectedSession: string | undefined, failedRevision: number, sess
   return renewal
 }
 
-export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(path: string, options: RequestInit = {}, redirectOnExpiry = true): Promise<T> {
   const expectedSession = sessionId
   const sessionChange = localStorage.getItem(sessionChangeKey)
   if (sessionActions.has(path)) {
@@ -102,7 +102,7 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
   } catch (error) {
     if (!options.signal?.aborted && error instanceof ApiError && (error.status === 401 || error.code === 'SESSION_CHANGED')) {
       bindSession()
-      window.location.replace('/auth/login')
+      if (redirectOnExpiry) window.location.replace('/auth/login')
     }
     throw error
   }

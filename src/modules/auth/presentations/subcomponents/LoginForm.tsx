@@ -10,7 +10,7 @@ import {
 } from "../../../../shared/components/Text/index.ts";
 import { PasswordVisibilityIcon } from "./PasswordVisibilityIcon.tsx";
 import { login } from '../../services/auth.ts'
-import { verifySession, type Session } from '../../session.ts'
+import { confirmAuthentication, type Session } from '../../session.ts'
 import { useErrorToast } from '../../../../shared/hooks/useErrorToast.ts'
 
 function MailIcon() {
@@ -38,8 +38,8 @@ export function LoginForm({ onAuthenticated }: { onAuthenticated: (session: Sess
 
     setIsLoading(true); setError(null)
     try {
-      await login(email, password);
-      onAuthenticated(await verifySession());
+      await login(email.trim(), password);
+      onAuthenticated(await confirmAuthentication());
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'No pudimos iniciar sesión.');
     } finally { setIsLoading(false) }
