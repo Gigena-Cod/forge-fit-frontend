@@ -40,14 +40,16 @@ function App() {
     setPathname(currentPath());
   }
 
+  function onAuthenticated(profile: Session) {
+    setSession(profile)
+    window.history.replaceState(null, "", "/members")
+    setPathname("/members")
+  }
+
   return <ToastifyProvider><div onClick={followPrivateLink}>
     {pathname === "/" ? <LandingPage />
-      : pathname === "/auth/register" ? <RegisterPage />
-      : pathname === "/auth/login" ? <LoginPage onAuthenticated={(profile) => {
-        setSession(profile);
-        window.history.replaceState(null, "", "/members");
-        setPathname("/members");
-      }} />
+      : pathname === "/auth/register" ? <RegisterPage onAuthenticated={onAuthenticated} />
+      : pathname === "/auth/login" ? <LoginPage onAuthenticated={onAuthenticated} />
         : <SessionBoundary initialSession={session}><AuthenticatedApp pathname={pathname} /></SessionBoundary>}
   </div></ToastifyProvider>;
 }

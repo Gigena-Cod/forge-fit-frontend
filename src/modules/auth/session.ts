@@ -4,11 +4,18 @@ import { apiRequest, bindSession } from '../../shared/services/api.ts'
 export type Role = 'OWNER' | 'ADMIN' | 'RECEPTIONIST'
 export type Session = { user: { id: string; fullName: string; email?: string; role: Role } }
 export const SessionContext = createContext<Session | null>(null)
-export async function verifySession(signal?: AbortSignal) {
-  const profile = await apiRequest<Session & { sessionId?: string }>('/auth/me', { signal })
+export async function verifySession(signal?: AbortSignal, redirectOnExpiry = true) {
+  const profile = await apiRequest<Session & { sessionId?: string }>('/auth/me', { signal }, redirectOnExpiry)
   signal?.throwIfAborted()
   bindSession(profile.sessionId)
   return profile
+}
+export async function confirmAuthentication() {
+  try {
+    return await verifySession(undefined, false)
+  } catch {
+    throw new Error('No pudimos verificar la sesión. Revisá que las cookies estén habilitadas y volvé a iniciar sesión.')
+  }
 }
 export function useSession() {
   const session = useContext(SessionContext)
